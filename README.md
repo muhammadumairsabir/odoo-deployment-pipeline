@@ -9,7 +9,6 @@ This is mono repo contains three interdependent Odoo modules (`t29_custom_1`, `t
 - **Environment-agnostic**: DB host/user/password are passed in via env files.
 - **Safe rollouts**: staging gets integration + smoke tests; prod gets smoke on each node and immutable image tags for simple rollback.
 
-
 ## Environments
 
 - **Dev:** integration for developers, pointed to external dev DB. Pipeline runs lint, unit tests, security scan, deploy, optional smoke.
@@ -36,7 +35,6 @@ We never commit real secrets to Git. Instead, Jenkins Credentials Manager is use
 - **ssh-to-servers** (SSH Username with private key)  
   Public key installed on all app servers (dev/staging/prod).
 
-  
 ### How it works
 
 - Jenkins injects the credentials into the pipeline with `withCredentials`.
@@ -71,8 +69,6 @@ docker compose exec odoo odoo -d odoo_dev --stop-after-init \
 
 Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and reads config from odoo.conf. It connects to the local db service.
 
----
-
 ## CI/CD Overview
 
 1. Build & push an immutable image (Dockerfile.deploy) to the registry.
@@ -83,7 +79,6 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 4. PRODUCTION (branch: main)
    - Deploy same image to all nodes (loop) → smoke test per node → tag release.
 
-
 ## 🚀 Deploy 
 
 - The container is launched with --env-file to pass DB connection and admin password:
@@ -93,8 +88,6 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 - The odoo.conf is minimal; Odoo gets DB creds via PG* env vars (psycopg2 defaults).
 - Scaling Odoo: set ODOO_WORKERS in env file (e.g., 8 in prod).
 - Multiple prod nodes: Jenkins iterates through PROD_HOSTS and deploys the same image to each node.
-
----
 
 ## 🚀 Tests
 
@@ -109,7 +102,15 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 - Jenkins credentials are scoped to release managers for production deploys.
 - Secrets live in env files on the target hosts or a secrets manager; never bake them into images.
 
+## 🔄 Rollback Procedure
+
+The deployment use **immutable Docker images**. Each build is uniquely tagged and pushed to the container registry. This guarantees that rollback is simply a matter of re-deploying a **previously known-good image tag**.
+
 ## Limitations & Next Steps
 - This uses a stop/start rollout; for zero-downtime, add blue/green with a reverse proxy flip.
 - Heavy DB migrations should be planned during a maintenance window.
 - Monitoring/alerting are assumed (logs, uptime, error rates) but are not included here.
+- Rollback does not undo database migrations.
+  - If the new release upgraded DB schema, rolling back the container won’t downgrade the DB.
+  - In that case, restore the DB from backup alongside rollback.
+- Rollback only changes the application container, not the Postgres cluster.
