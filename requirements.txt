@@ -1,0 +1,9 @@
+# Minimal runtime & tooling (adjust Odoo version as needed)
+# For local dev/testing; servers should already have Odoo installed
+psycopg2-binary>=2.9
+coverage>=7.0
+pylint>=3.0
+pytest>=8.0
+pytest-cov>=4.1
+# If using pytest-odoo, uncomment and pin to your Odoo version
+# pytest-odoo

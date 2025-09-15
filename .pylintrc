@@ -1,0 +1,19 @@
+[MASTER]
+ignore=CVS,.git,__pycache__,migrations
+load-plugins=pylint_odoo
+
+[MESSAGES CONTROL]
+disable=
+    missing-docstring,
+    too-few-public-methods,
+    invalid-name,
+    duplicate-code,
+    R0801, ; similar lines in files
+    W0511, ; todo warnings
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+max-args=10
+max-attributes=15

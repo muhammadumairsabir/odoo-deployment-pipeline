@@ -1,0 +1,12 @@
+<odoo>
+    <record id="view_partner_form_inherit_t29_two" model="ir.ui.view">
+        <field name="name">res.partner.form.t29_custom_2</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="t29_custom_1.view_partner_form_inherit_t29_one"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@string='Priority']/group" position="inside">
+                <field name="sla_score" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<odoo>
+    <record id="view_partner_form_inherit_t29_three" model="ir.ui.view">
+        <field name="name">res.partner.form.t29_custom_3</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="t29_custom_2.view_partner_form_inherit_t29_two"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@string='Priority']/group" position="inside">
+                <field name="is_vip" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="act_mark_vips" model="ir.actions.server">
+        <field name="name">Mark VIP Customers</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">
+for partner in records:
+    if partner.sla_score >= 10.0:
+        partner.message_post(body="Marked as VIP based on SLA score.")
+        partner.is_vip = True
+        </field>
+    </record>
+</odoo>

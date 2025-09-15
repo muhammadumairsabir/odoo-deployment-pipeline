@@ -1,0 +1,14 @@
+FROM odoo:16.0
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-venv && rm -rf /var/lib/apt/lists/*
+
+# Minimal, env-agnostic config (DB via env vars)
+COPY odoo.conf /etc/odoo/odoo.conf
+
+# Bake custom modules inside the image
+COPY modules/ /mnt/extra-addons/
+
+USER odoo
+CMD ["odoo", "-c", "/etc/odoo/odoo.conf"]

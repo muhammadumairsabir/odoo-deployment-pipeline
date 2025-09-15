@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: odoo_dev
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    ports:
+      - "8069:8069"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./modules:/mnt/extra-addons:rw
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+    environment:
+      PGHOST: db
+      PGUSER: odoo
+      PGPASSWORD: odoo
+      PGDATABASE: odoo_dev
+      ODOO_ADMIN_PASSWD: admin
+      ODOO_WORKERS: "0"
+
+volumes:
+  pgdata:

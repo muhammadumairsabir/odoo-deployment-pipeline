@@ -1,0 +1,18 @@
+<odoo>
+    <record id="view_partner_form_inherit_t29_one" model="ir.ui.view">
+        <field name="name">res.partner.form.t29_custom_1</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook/page[@name='sales_purchases']" position="after">
+                <page string="Priority">
+                    <group>
+                        <field name="priority_level"/>
+                        <field name="priority_weight" readonly="1"/>
+                        <field name="notes_internal"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
