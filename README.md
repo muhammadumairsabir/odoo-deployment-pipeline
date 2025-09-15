@@ -9,7 +9,7 @@ This is mono repo contains three interdependent Odoo modules (`t29_custom_1`, `t
 - **Environment-agnostic**: DB host/user/password are passed in via env files.
 - **Safe rollouts**: staging gets integration + smoke tests; prod gets smoke on each node and immutable image tags for simple rollback.
 
-## Environments
+## 🖥️ Environments
 
 - **Dev:** integration for developers, pointed to external dev DB. Pipeline runs lint, unit tests, security scan, deploy, optional smoke.
 - **Staging:** pre-prod with near-prod data. Pipeline runs lint, unit, **integration**, **smoke**, security, then a **manual UAT gate**.
@@ -35,7 +35,7 @@ We never commit real secrets to Git. Instead, Jenkins Credentials Manager is use
 - **ssh-to-servers** (SSH Username with private key)  
   Public key installed on all app servers (dev/staging/prod).
 
-### How it works
+### ⚙️ How it works
 
 - Jenkins injects the credentials into the pipeline with `withCredentials`.
 - At deploy time, the pipeline generates an `env/*.env` file dynamically with these secrets, ships it to the target server, and starts the Odoo container with `--env-file`.
@@ -69,7 +69,7 @@ docker compose exec odoo odoo -d odoo_dev --stop-after-init \
 
 Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and reads config from odoo.conf. It connects to the local db service.
 
-## CI/CD Overview
+## 🔁 CI/CD Overview
 
 1. Build & push an immutable image (Dockerfile.deploy) to the registry.
 2. DEV (branch: development)
@@ -89,7 +89,7 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 - Scaling Odoo: set ODOO_WORKERS in env file (e.g., 8 in prod).
 - Multiple prod nodes: Jenkins iterates through PROD_HOSTS and deploys the same image to each node.
 
-## 🚀 Tests
+## 🧪 Tests
 
 - Lint: `pylint`, `black`, `isort`.
 - Unit: `pytest` (add or expand tests under modules/**/tests/).
@@ -97,7 +97,7 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 - Integration (staging).
 - Smoke: HTTP check and log scan for errors.
 
-## Access & Security
+## 🔐 Access & Security
 - Deploy user: `odoo-deploy` via SSH key; no root logins.
 - Jenkins credentials are scoped to release managers for production deploys.
 - Secrets live in env files on the target hosts or a secrets manager; never bake them into images.
@@ -106,8 +106,8 @@ Local image uses Dockerfile.local, mounts ./modules into /mnt/extra-addons, and 
 
 The deployment use **immutable Docker images**. Each build is uniquely tagged and pushed to the container registry. This guarantees that rollback is simply a matter of re-deploying a **previously known-good image tag**.
 
-## Limitations & Next Steps
-- This uses a stop/start rollout; for zero-downtime, add blue/green with a reverse proxy flip.
+## ⚠️ Limitations & Next Steps
+- This uses a stop/start rollout. To make sure there is zero-downtime, we can add blue/green with a reverse proxy flip.
 - Heavy DB migrations should be planned during a maintenance window.
 - Monitoring/alerting are assumed (logs, uptime, error rates) but are not included here.
 - Rollback does not undo database migrations.
